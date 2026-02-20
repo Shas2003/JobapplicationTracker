@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JobTrackr – Your Career Dashboard</title>
+    <meta name="description"
+        content="Track all your job applications in one beautiful dashboard. Monitor statuses, deadlines, and progress effortlessly." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="auth.css" />
+    <script>
+        // Guard — redirect to login if no session
+        (function () {
+            try {
+                var s = JSON.parse(localStorage.getItem('jt_session'));
+                if (!s || !s.username) window.location.replace('login.html');
+            } catch (e) { window.location.replace('login.html'); }
+        })();
+    </script>
+</head>
+
+<body>
+
+    <!-- Background Orbs -->
+    <div class="bg-orb orb1"></div>
+    <div class="bg-orb orb2"></div>
+    <div class="bg-orb orb3"></div>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                    </svg>
+                </div>
+                <span class="logo-text">JobTrackr</span>
+            </div>
+            <div class="user-menu">
+                <div class="user-avatar" id="userAvatar"></div>
+                <span class="user-name" id="userName"></span>
+                <button class="btn-logout" id="logoutBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                    </svg>Logout
+                </button>
+                <button class="btn btn-primary" id="openModalBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16"
+                        height="16">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Add Application
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="main">
+
+        <!-- Stats Bar -->
+        <section class="stats-section" id="statsSection">
+            <div class="stat-card" data-filter="all" id="statAll">
+                <div class="stat-icon total">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="stat-number" id="countAll">0</div>
+                    <div class="stat-label">Total</div>
+                </div>
+            </div>
+            <div class="stat-card" data-filter="Applied" id="statApplied">
+                <div class="stat-icon applied">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="stat-number" id="countApplied">0</div>
+                    <div class="stat-label">Applied</div>
+                </div>
+            </div>
+            <div class="stat-card" data-filter="Interview" id="statInterview">
+                <div class="stat-icon interview">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="stat-number" id="countInterview">0</div>
+                    <div class="stat-label">Interview</div>
+                </div>
+            </div>
+            <div class="stat-card" data-filter="Offer" id="statOffer">
+                <div class="stat-icon offer">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="stat-number" id="countOffer">0</div>
+                    <div class="stat-label">Offer</div>
+                </div>
+            </div>
+            <div class="stat-card" data-filter="Rejected" id="statRejected">
+                <div class="stat-icon rejected">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="stat-number" id="countRejected">0</div>
+                    <div class="stat-label">Rejected</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filter & Search -->
+        <section class="controls-section">
+            <div class="search-box">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input type="text" id="searchInput" class="search-input"
+                    placeholder="Search company, role, or location…" />
+            </div>
+            <div class="filter-tabs" id="filterTabs">
+                <button class="filter-tab active" data-status="all">All</button>
+                <button class="filter-tab" data-status="Applied">Applied</button>
+                <button class="filter-tab" data-status="Interview">Interview</button>
+                <button class="filter-tab" data-status="Offer">Offer</button>
+                <button class="filter-tab" data-status="Rejected">Rejected</button>
+                <button class="filter-tab" data-status="Withdrawn">Withdrawn</button>
+            </div>
+        </section>
+
+        <!-- Applications Grid -->
+        <section class="apps-section">
+            <div class="apps-grid" id="appsGrid">
+                <!-- Cards injected by JS -->
+            </div>
+            <div class="empty-state" id="emptyState" style="display:none;">
+                <div class="empty-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="16" y1="13" x2="8" y2="13" />
+                        <line x1="16" y1="17" x2="8" y2="17" />
+                        <polyline points="10 9 9 9 8 9" />
+                    </svg>
+                </div>
+                <h3>No applications yet</h3>
+                <p>Click <strong>Add Application</strong> to start tracking your job hunt!</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- ADD / EDIT MODAL -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Add Application</h2>
+                <button class="modal-close" id="modalCloseBtn" aria-label="Close">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                </button>
+            </div>
+            <form id="appForm" class="modal-form" novalidate>
+                <input type="hidden" id="editId" value="" />
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="company">Company Name <span class="required">*</span></label>
+                        <input type="text" id="company" placeholder="e.g. Google" required autocomplete="off" />
+                    </div>
+                    <div class="form-group">
+                        <label for="role">Job Role / Title <span class="required">*</span></label>
+                        <input type="text" id="role" placeholder="e.g. Software Engineer" required autocomplete="off" />
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="location">Location</label>
+                        <input type="text" id="location" placeholder="e.g. Bangalore, India" autocomplete="off" />
+                    </div>
+                    <div class="form-group">
+                        <label for="jobType">Job Type</label>
+                        <select id="jobType">
+                            <option value="">Select type</option>
+                            <option value="Full-time">Full-time</option>
+                            <option value="Part-time">Part-time</option>
+                            <option value="Internship">Internship</option>
+                            <option value="Contract">Contract</option>
+                            <option value="Freelance">Freelance</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="appDate">Date Applied <span class="required">*</span></label>
+                        <input type="date" id="appDate" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="status">Status <span class="required">*</span></label>
+                        <select id="status" required>
+                            <option value="">Select status</option>
+                            <option value="Applied">Applied</option>
+                            <option value="Interview">Interview</option>
+                            <option value="Offer">Offer</option>
+                            <option value="Rejected">Rejected</option>
+                            <option value="Withdrawn">Withdrawn</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="salary">Salary / Package</label>
+                        <input type="text" id="salary" placeholder="e.g. ₹12 LPA or $90k" autocomplete="off" />
+                    </div>
+                    <div class="form-group">
+                        <label for="jobUrl">Job URL</label>
+                        <input type="url" id="jobUrl" placeholder="https://..." autocomplete="off" />
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="notes">Notes</label>
+                    <textarea id="notes" rows="3"
+                        placeholder="Add any notes, contacts, or interview details…"></textarea>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-ghost" id="cancelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveBtn">Save Application</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- DELETE CONFIRM MODAL -->
+    <div class="modal-overlay" id="deleteOverlay">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2 class="modal-title">Delete Application</h2>
+                <button class="modal-close" id="deleteCloseBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                </button>
+            </div>
+            <p class="delete-msg">Are you sure you want to delete this application? This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button class="btn btn-ghost" id="deleteCancelBtn">Cancel</button>
+                <button class="btn btn-danger" id="deleteConfirmBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
